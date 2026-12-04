@@ -1,4 +1,4 @@
-import { createInitialSoulSyncState, DEFAULT_PRIVACY_SETTINGS, INITIAL_NUDGES } from '../data/mockData';
+import { DEFAULT_PRIVACY_SETTINGS } from '../data/mockData';
 import {
   DailyCheckin,
   LifestyleMetrics,
@@ -8,43 +8,57 @@ import {
   SoulSyncState,
   UserProfile,
 } from '../types/soulsync';
-import {
-  generateGoodnightMessage,
-  generatePatternNudges,
-} from './analysisEngine';
 
-const STORAGE_KEY = 'soulsync_app_state_v1';
+const API_BASE = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL ?? '';
 
-/**
- * Clean service layer separating persistence and mock data from UI components.
- * Designed so each method maps 1:1 to future Express.js + PostgreSQL REST endpoints (/api/*).
- */
-export function loadSoulSyncState(): SoulSyncState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const initial = createInitialSoulSyncState();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-      return initial;
-    }
-    const parsed = JSON.parse(raw) as SoulSyncState;
-    if (!parsed || !Array.isArray(parsed.checkins) || !parsed.user) {
-      const initial = createInitialSoulSyncState();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-      return initial;
-    }
-    return parsed;
-  } catch {
-    return createInitialSoulSyncState();
-  }
+export function createEmptySoulSyncState(): SoulSyncState {
+  return {
+    isAuthenticated: false,
+    hasCompletedOnboarding: false,
+    user: {
+      id: '',
+      fullName: 'Guest',
+      email: '',
+      occupation: 'Student',
+      dietaryPreference: 'Balanced / No restrictions',
+      typicalBedtime: '23:00',
+      typicalWakeTime: '07:00',
+      wellnessGoals: [],
+      sleepGoalHours: 8,
+      waterGoalLiters: 2.0,
+      consentAccepted: false,
+      createdAt: new Date().toISOString(),
+    },
+    checkins: [],
+    nudges: [],
+    pinnedSuggestions: [],
+    privacy: { ...DEFAULT_PRIVACY_SETTINGS },
+    monthlySummaries: [],
+  };
 }
 
-export function saveSoulSyncState(state: SoulSyncState): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota errors in restricted environments
+async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(init.headers ?? {}),
+    },
+  });
+
+  const text = await response.text();
+  const data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+
+  if (!response.ok) {
+    const message =
+      typeof data.error === 'string'
+        ? data.error
+        : `Request failed with status ${response.status}`;
+    throw new Error(message);
   }
+
+  return data as T;
 }
 
 export function getTodayIsoDate(): string {
@@ -100,262 +114,194 @@ export function getOrCreateTodayCheckin(state: SoulSyncState): DailyCheckin {
 }
 
 export const soulSyncApi = {
+  async fetchSession(): Promise<SoulSyncState | null> {
+    const result = await requestJson<SoulSyncState | { isAuthenticated: false }>(
+      '/api/auth/session'
+    );
+    if (!result.isAuthenticated) {
+      return null;
+    }
+    return result as SoulSyncState;
+  },
+
   async registerOrLogin(params: {
     mode: 'register' | 'login';
     fullName?: string;
     email: string;
+    password: string;
   }): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
-    const cleanEmail = params.email.trim() || state.user.email;
-    const derivedName =
-      params.fullName?.trim() ||
-      (cleanEmail === state.user.email
-        ? state.user.fullName
-        : cleanEmail.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()));
+    if (params.mode === 'register') {
+      return requestJson<SoulSyncState>('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          fullName: params.fullName,
+          email: params.email,
+          password: params.password,
+        }),
+      });
+    }
 
-    const next: SoulSyncState = {
-      ...state,
-      isAuthenticated: true,
-      hasCompletedOnboarding: params.mode === 'login' ? true : false,
-      user: {
-        ...state.user,
-        fullName: derivedName || 'Maya Lin',
-        email: cleanEmail,
-      },
-    };
-    saveSoulSyncState(next);
-    return next;
+    return requestJson<SoulSyncState>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: params.email,
+        password: params.password,
+      }),
+    });
+  },
+
+  async requestPasswordReset(
+    email: string
+  ): Promise<{ message: string; devResetToken?: string }> {
+    return requestJson<{ message: string; devResetToken?: string }>(
+      '/api/auth/forgot-password',
+      {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      }
+    );
+  },
+
+  async resetPassword(params: {
+    email: string;
+    token: string;
+    newPassword: string;
+  }): Promise<{ message: string }> {
+    return requestJson<{ message: string }>('/api/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    });
   },
 
   async loginDemoAccount(): Promise<SoulSyncState> {
-    const initial = createInitialSoulSyncState();
-    const next: SoulSyncState = {
-      ...initial,
-      isAuthenticated: true,
-      hasCompletedOnboarding: true,
-    };
-    saveSoulSyncState(next);
-    return next;
+    return requestJson<SoulSyncState>('/api/auth/demo', {
+      method: 'POST',
+    });
   },
 
   async logout(): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
-    const next: SoulSyncState = {
-      ...state,
-      isAuthenticated: false,
-    };
-    saveSoulSyncState(next);
-    return next;
+    await requestJson<{ isAuthenticated: false }>('/api/auth/logout', {
+      method: 'POST',
+    });
+    return createEmptySoulSyncState();
   },
 
-  async updateProfile(updates: Partial<UserProfile>, completeOnboarding = true): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
-    const next: SoulSyncState = {
-      ...state,
-      hasCompletedOnboarding: completeOnboarding ? true : state.hasCompletedOnboarding,
-      user: {
-        ...state.user,
-        ...updates,
-      },
-    };
-    saveSoulSyncState(next);
-    return next;
+  async updateProfile(
+    updates: Partial<UserProfile>,
+    completeOnboarding = true
+  ): Promise<SoulSyncState> {
+    return requestJson<SoulSyncState>('/api/profile', {
+      method: 'PUT',
+      body: JSON.stringify({ updates, completeOnboarding }),
+    });
   },
 
-  async savePhysicalCheckin(physical: PhysicalMetrics, date?: string): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
+  async savePhysicalCheckin(
+    physical: PhysicalMetrics,
+    date?: string
+  ): Promise<SoulSyncState> {
     const targetDate = date ?? getTodayIsoDate();
-    const existing = state.checkins.find((c) => c.date === targetDate) ?? getOrCreateTodayCheckin(state);
-    const updated: DailyCheckin = {
-      ...existing,
-      date: targetDate,
-      physicalCompleted: true,
-      physical,
-      updatedAt: new Date().toISOString(),
-    };
-    updated.goodnightMessage = generateGoodnightMessage(updated, state.user);
-
-    const checkins = upsertCheckin(state.checkins, updated);
-    const nudges = mergeDynamicNudges(state.nudges, checkins, state.user);
-    const next: SoulSyncState = { ...state, checkins, nudges };
-    saveSoulSyncState(next);
-    return next;
+    return requestJson<SoulSyncState>(`/api/checkins/${targetDate}/physical`, {
+      method: 'PUT',
+      body: JSON.stringify(physical),
+    });
   },
 
-  async saveMentalCheckin(mental: Partial<MentalCheckin>, markComplete = true, date?: string): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
+  async saveMentalCheckin(
+    mental: Partial<MentalCheckin>,
+    markComplete = true,
+    date?: string
+  ): Promise<SoulSyncState> {
     const targetDate = date ?? getTodayIsoDate();
-    const existing = state.checkins.find((c) => c.date === targetDate) ?? getOrCreateTodayCheckin(state);
-    const updated: DailyCheckin = {
-      ...existing,
-      date: targetDate,
-      mentalCompleted: markComplete ? true : existing.mentalCompleted,
-      mental: {
-        ...existing.mental,
-        ...mental,
-      },
-      updatedAt: new Date().toISOString(),
-    };
-    if (markComplete) {
-      updated.goodnightMessage = generateGoodnightMessage(updated, state.user);
-    }
-
-    const checkins = upsertCheckin(state.checkins, updated);
-    const next: SoulSyncState = { ...state, checkins };
-    saveSoulSyncState(next);
-    return next;
+    return requestJson<SoulSyncState>(`/api/checkins/${targetDate}/mental`, {
+      method: 'PUT',
+      body: JSON.stringify({ mental, markComplete }),
+    });
   },
 
-  async saveLifestyleCheckin(lifestyle: LifestyleMetrics, date?: string): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
+  async saveLifestyleCheckin(
+    lifestyle: LifestyleMetrics,
+    date?: string
+  ): Promise<SoulSyncState> {
     const targetDate = date ?? getTodayIsoDate();
-    const existing = state.checkins.find((c) => c.date === targetDate) ?? getOrCreateTodayCheckin(state);
-    const updated: DailyCheckin = {
-      ...existing,
-      date: targetDate,
-      lifestyleCompleted: true,
-      lifestyle,
-      updatedAt: new Date().toISOString(),
-    };
-    updated.goodnightMessage = generateGoodnightMessage(updated, state.user);
-
-    const checkins = upsertCheckin(state.checkins, updated);
-    const nudges = mergeDynamicNudges(state.nudges, checkins, state.user);
-    const next: SoulSyncState = { ...state, checkins, nudges };
-    saveSoulSyncState(next);
-    return next;
+    return requestJson<SoulSyncState>(`/api/checkins/${targetDate}/lifestyle`, {
+      method: 'PUT',
+      body: JSON.stringify(lifestyle),
+    });
   },
 
-  async updateJournalEntry(checkinId: string, journalEntry: string, specialEvent?: string): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
-    const checkins = state.checkins.map((c) =>
-      c.id === checkinId
-        ? {
-            ...c,
-            mental: {
-              ...c.mental,
-              journalEntry,
-              specialEvent: specialEvent !== undefined ? specialEvent : c.mental.specialEvent,
-            },
-            updatedAt: new Date().toISOString(),
-          }
-        : c
+  async updateJournalEntry(
+    checkinId: string,
+    journalEntry: string,
+    specialEvent?: string
+  ): Promise<SoulSyncState> {
+    return requestJson<SoulSyncState>(
+      `/api/checkins/${encodeURIComponent(checkinId)}/journal`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ journalEntry, specialEvent }),
+      }
     );
-    const next = { ...state, checkins };
-    saveSoulSyncState(next);
-    return next;
   },
 
   async deleteCheckin(checkinId: string): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
-    const checkins = state.checkins.filter((c) => c.id !== checkinId);
-    const next = { ...state, checkins };
-    saveSoulSyncState(next);
-    return next;
+    return requestJson<SoulSyncState>(
+      `/api/checkins/${encodeURIComponent(checkinId)}`,
+      {
+        method: 'DELETE',
+      }
+    );
   },
 
   async dismissNudge(nudgeId: string, celebrated = false): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
-    const nudges = state.nudges.map((n) =>
-      n.id === nudgeId ? { ...n, dismissed: true, celebrated } : n
+    return requestJson<SoulSyncState>(
+      `/api/nudges/${encodeURIComponent(nudgeId)}/dismiss`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ celebrated }),
+      }
     );
-    const next = { ...state, nudges };
-    saveSoulSyncState(next);
-    return next;
   },
 
   async resetNudges(): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
-    const dynamic = generatePatternNudges(state.checkins, state.user);
-    const merged = [...INITIAL_NUDGES.map((n) => ({ ...n, dismissed: false }))];
-    dynamic.forEach((d) => {
-      if (!merged.some((m) => m.category === d.category)) {
-        merged.unshift(d);
-      }
+    return requestJson<SoulSyncState>('/api/nudges/reset', {
+      method: 'POST',
     });
-    const next = { ...state, nudges: merged };
-    saveSoulSyncState(next);
-    return next;
   },
 
   async togglePinnedSuggestion(suggestion: string): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
-    const exists = state.pinnedSuggestions.includes(suggestion);
-    const pinnedSuggestions = exists
-      ? state.pinnedSuggestions.filter((s) => s !== suggestion)
-      : [...state.pinnedSuggestions, suggestion];
-    const next = { ...state, pinnedSuggestions };
-    saveSoulSyncState(next);
-    return next;
+    return requestJson<SoulSyncState>('/api/suggestions/toggle', {
+      method: 'POST',
+      body: JSON.stringify({ suggestion }),
+    });
   },
 
   async updatePrivacy(updates: Partial<PrivacySettings>): Promise<SoulSyncState> {
-    const state = loadSoulSyncState();
-    const next: SoulSyncState = {
-      ...state,
-      privacy: {
-        ...DEFAULT_PRIVACY_SETTINGS,
-        ...state.privacy,
-        ...updates,
-      },
-    };
-    saveSoulSyncState(next);
-    return next;
+    return requestJson<SoulSyncState>('/api/privacy', {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    });
   },
 
   async applyRetentionPolicy(): Promise<{ state: SoulSyncState; prunedCount: number }> {
-    const state = loadSoulSyncState();
-    const days = state.privacy.dailyRetentionDays;
-    if (!days || days <= 0) {
-      return { state, prunedCount: 0 };
-    }
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - days);
-    const cutoffIso = cutoff.toISOString().slice(0, 10);
-    const retained = state.checkins.filter((c) => c.date >= cutoffIso);
-    const prunedCount = state.checkins.length - retained.length;
-    const next = { ...state, checkins: retained };
-    saveSoulSyncState(next);
-    return { state: next, prunedCount };
+    return requestJson<{ state: SoulSyncState; prunedCount: number }>(
+      '/api/privacy/retention',
+      {
+        method: 'POST',
+      }
+    );
   },
 
   async deleteAccountAndReset(): Promise<SoulSyncState> {
-    localStorage.removeItem(STORAGE_KEY);
-    const fresh = createInitialSoulSyncState();
-    return fresh;
+    await requestJson<{ isAuthenticated: false }>('/api/account', {
+      method: 'DELETE',
+    });
+    return createEmptySoulSyncState();
   },
 
   async restoreDemoData(): Promise<SoulSyncState> {
-    const fresh = {
-      ...createInitialSoulSyncState(),
-      isAuthenticated: true,
-      hasCompletedOnboarding: true,
-    };
-    saveSoulSyncState(fresh);
-    return fresh;
+    return requestJson<SoulSyncState>('/api/account/restore-demo', {
+      method: 'POST',
+    });
   },
 };
-
-function upsertCheckin(list: DailyCheckin[], entry: DailyCheckin): DailyCheckin[] {
-  const exists = list.some((c) => c.date === entry.date);
-  const next = exists
-    ? list.map((c) => (c.date === entry.date ? entry : c))
-    : [entry, ...list];
-  return next.sort((a, b) => b.date.localeCompare(a.date));
-}
-
-function mergeDynamicNudges(
-  existing: SoulSyncState['nudges'],
-  checkins: DailyCheckin[],
-  user: UserProfile
-): SoulSyncState['nudges'] {
-  const generated = generatePatternNudges(checkins, user);
-  const result = [...existing];
-  generated.forEach((g) => {
-    const idx = result.findIndex((item) => item.id === g.id);
-    if (idx === -1) {
-      result.unshift(g);
-    }
-  });
-  return result;
-}

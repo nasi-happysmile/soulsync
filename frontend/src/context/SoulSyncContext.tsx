@@ -1,8 +1,8 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { computeStreak } from '../services/analysisEngine';
 import {
+  createEmptySoulSyncState,
   getOrCreateTodayCheckin,
-  loadSoulSyncState,
   soulSyncApi,
 } from '../services/soulSyncApi';
 import {
@@ -23,20 +23,34 @@ export interface ToastMessage {
 
 interface SoulSyncContextValue {
   state: SoulSyncState;
+  isHydrating: boolean;
   todayCheckin: DailyCheckin;
   unreadNudgeCount: number;
   streak: number;
   toast: ToastMessage | null;
   showToast: (text: string, tone?: ToastMessage['tone']) => void;
   dismissToast: () => void;
-  registerOrLogin: (params: { mode: 'register' | 'login'; fullName?: string; email: string }) => Promise<void>;
+  registerOrLogin: (params: {
+    mode: 'register' | 'login';
+    fullName?: string;
+    email: string;
+    password: string;
+  }) => Promise<void>;
   loginDemoAccount: () => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (updates: Partial<UserProfile>, completeOnboarding?: boolean) => Promise<void>;
   savePhysicalCheckin: (physical: PhysicalMetrics, date?: string) => Promise<void>;
-  saveMentalCheckin: (mental: Partial<MentalCheckin>, markComplete?: boolean, date?: string) => Promise<void>;
+  saveMentalCheckin: (
+    mental: Partial<MentalCheckin>,
+    markComplete?: boolean,
+    date?: string
+  ) => Promise<void>;
   saveLifestyleCheckin: (lifestyle: LifestyleMetrics, date?: string) => Promise<void>;
-  updateJournalEntry: (checkinId: string, journalEntry: string, specialEvent?: string) => Promise<void>;
+  updateJournalEntry: (
+    checkinId: string,
+    journalEntry: string,
+    specialEvent?: string
+  ) => Promise<void>;
   deleteCheckin: (checkinId: string) => Promise<void>;
   dismissNudge: (nudgeId: string, celebrated?: boolean) => Promise<void>;
   resetNudges: () => Promise<void>;
@@ -50,8 +64,29 @@ interface SoulSyncContextValue {
 const SoulSyncContext = createContext<SoulSyncContextValue | undefined>(undefined);
 
 export const SoulSyncProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, setState] = useState<SoulSyncState>(() => loadSoulSyncState());
+  const [state, setState] = useState<SoulSyncState>(() => createEmptySoulSyncState());
+  const [isHydrating, setIsHydrating] = useState<boolean>(true);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    soulSyncApi
+      .fetchSession()
+      .then((sessionState) => {
+        if (active && sessionState) {
+          setState(sessionState);
+        }
+      })
+      .catch(() => {
+        // Keep unauthenticated state if backend is unreachable or no session exists
+      })
+      .finally(() => {
+        if (active) setIsHydrating(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'lavender') => {
     const id = Date.now();
@@ -64,7 +99,12 @@ export const SoulSyncProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const dismissToast = useCallback(() => setToast(null), []);
 
   const registerOrLogin = useCallback(
-    async (params: { mode: 'register' | 'login'; fullName?: string; email: string }) => {
+    async (params: {
+      mode: 'register' | 'login';
+      fullName?: string;
+      email: string;
+      password: string;
+    }) => {
       const next = await soulSyncApi.registerOrLogin(params);
       setState(next);
     },
@@ -158,7 +198,10 @@ export const SoulSyncProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const todayCheckin = useMemo(() => getOrCreateTodayCheckin(state), [state]);
   const unreadNudgeCount = useMemo(
-    () => (state.privacy.gentleNudgesEnabled ? state.nudges.filter((n) => !n.dismissed).length : 0),
+    () =>
+      state.privacy.gentleNudgesEnabled
+        ? state.nudges.filter((n) => !n.dismissed).length
+        : 0,
     [state.nudges, state.privacy.gentleNudgesEnabled]
   );
   const streak = useMemo(() => computeStreak(state.checkins), [state.checkins]);
@@ -166,6 +209,7 @@ export const SoulSyncProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const value = useMemo<SoulSyncContextValue>(
     () => ({
       state,
+      isHydrating,
       todayCheckin,
       unreadNudgeCount,
       streak,
@@ -191,6 +235,7 @@ export const SoulSyncProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }),
     [
       state,
+      isHydrating,
       todayCheckin,
       unreadNudgeCount,
       streak,

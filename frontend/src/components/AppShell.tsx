@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   BarChart3,
   BookOpen,
@@ -32,8 +32,24 @@ export const AppShell: React.FC<AppShellProps> = ({
   showMoodCta = false,
   showLogoutInSidebar = false,
 }) => {
-  const { state, unreadNudgeCount, logout, showToast } = useSoulSync();
+  const { state, isHydrating, unreadNudgeCount, logout, showToast } = useSoulSync();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isHydrating && !state.isAuthenticated) {
+      navigate('/auth?mode=login', { replace: true });
+    }
+  }, [isHydrating, state.isAuthenticated, navigate]);
+
+  if (isHydrating || !state.isAuthenticated) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center p-6">
+        <div className="px-6 py-4 rounded-xl neo-card font-body text-body-md text-on-surface-variant">
+          Loading your Soul Sync space...
+        </div>
+      </div>
+    );
+  }
 
   const initials = getInitials(state.user.fullName);
 

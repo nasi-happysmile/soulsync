@@ -13,6 +13,7 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BrandMark } from '../components/BrandMark';
 import { useSoulSync } from '../context/SoulSyncContext';
+import { soulSyncApi } from '../services/soulSyncApi';
 
 export const AuthPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,6 +28,10 @@ export const AuthPage: React.FC = () => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [showForgotBanner, setShowForgotBanner] = useState(false);
   const [resetSent, setResetSent] = useState(false);
+  const [resetMessage, setResetMessage] = useState('');
+  const [devResetToken, setDevResetToken] = useState<string | null>(null);
+  const [resetTokenInput, setResetTokenInput] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -78,11 +83,11 @@ export const AuthPage: React.FC = () => {
 
     setLoading(true);
     try {
-      await new Promise((r) => setTimeout(r, 320));
       await registerOrLogin({
         mode,
         fullName: mode === 'register' ? fullName : undefined,
         email: trimmedEmail,
+        password,
       });
       if (mode === 'register') {
         showToast('Account created. Let’s tailor your personal baseline.', 'lavender');
@@ -91,18 +96,71 @@ export const AuthPage: React.FC = () => {
         showToast('Welcome back to your Soul Sync space.', 'mint');
         navigate('/dashboard');
       }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to complete sign-in. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
   const handleDemoLogin = async () => {
+    setError(null);
     setLoading(true);
     try {
-      await new Promise((r) => setTimeout(r, 240));
       await loginDemoAccount();
       showToast('Signed in as Maya Lin (Demo Account).', 'mint');
       navigate('/dashboard');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load demo account.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    setError(null);
+    setShowForgotBanner(true);
+    if (!email.trim() || !email.includes('@')) {
+      setResetSent(false);
+      setResetMessage('Enter your email above and click again to request a password reset.');
+      return;
+    }
+
+    try {
+      const res = await soulSyncApi.requestPasswordReset(email.trim());
+      setResetSent(true);
+      setResetMessage(res.message);
+      if (res.devResetToken) {
+        setDevResetToken(res.devResetToken);
+        setResetTokenInput(res.devResetToken);
+      }
+    } catch (err) {
+      setResetSent(false);
+      setResetMessage(err instanceof Error ? err.message : 'Could not prepare password reset.');
+    }
+  };
+
+  const handleCompletePasswordReset = async () => {
+    setError(null);
+    if (!resetTokenInput.trim() || resetNewPassword.length < 8) {
+      setError('Enter the reset token and a new password of at least 8 characters.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await soulSyncApi.resetPassword({
+        email: email.trim(),
+        token: resetTokenInput.trim(),
+        newPassword: resetNewPassword,
+      });
+      setShowForgotBanner(false);
+      setDevResetToken(null);
+      setResetTokenInput('');
+      setResetNewPassword('');
+      switchMode('login');
+      showToast(res.message, 'mint');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Password reset failed.');
     } finally {
       setLoading(false);
     }
@@ -295,10 +353,7 @@ export const AuthPage: React.FC = () => {
             <div className="flex items-center justify-end">
               <button
                 type="button"
-                onClick={() => {
-                  setShowForgotBanner(true);
-                  if (email.includes('@')) setResetSent(true);
-                }}
+                onClick={handleForgotPassword}
                 className="font-label text-label-sm text-primary hover:underline"
               >
                 Forgot password?
@@ -306,13 +361,47 @@ export const AuthPage: React.FC = () => {
             </div>
 
             {showForgotBanner && (
-              <div className="p-3.5 rounded-md neo-sky flex items-center gap-2.5">
-                <Info className="w-4 h-4 text-sky shrink-0" aria-hidden="true" />
-                <p className="font-body text-body-md text-on-surface">
-                  {resetSent
-                    ? `Password reset guidance prepared for ${email}.`
-                    : 'Enter your email above and click again to receive a reset link.'}
-                </p>
+              <div className="p-3.5 rounded-md neo-sky flex flex-col gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Info className="w-4 h-4 text-sky shrink-0" aria-hidden="true" />
+                  <p className="font-body text-body-md text-on-surface">
+                    {resetMessage ||
+                      (resetSent
+                        ? `Password reset guidance prepared for ${email}.`
+                        : 'Enter your email above and click again to receive a reset link.')}
+                  </p>
+                </div>
+                {resetSent && (
+                  <div className="flex flex-col gap-2 pt-1">
+                    {devResetToken && (
+                      <p className="font-label text-label-sm text-primary">
+                        Dev reset token pre-filled: <code>{devResetToken}</code>
+                      </p>
+                    )}
+                    <input
+                      type="text"
+                      value={resetTokenInput}
+                      onChange={(e) => setResetTokenInput(e.target.value)}
+                      placeholder="Paste reset token"
+                      className="w-full px-3 py-2 rounded-md neo-inset text-on-surface font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    />
+                    <input
+                      type="password"
+                      value={resetNewPassword}
+                      onChange={(e) => setResetNewPassword(e.target.value)}
+                      placeholder="New password (min 8 chars)"
+                      className="w-full px-3 py-2 rounded-md neo-inset text-on-surface font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCompletePasswordReset}
+                      disabled={loading}
+                      className="self-start px-4 py-2 rounded-full neo-btn text-primary font-label text-label-sm"
+                    >
+                      Update Password
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 

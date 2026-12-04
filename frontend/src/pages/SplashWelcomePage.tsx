@@ -10,9 +10,16 @@ export const SplashWelcomePage: React.FC = () => {
   const navigate = useNavigate();
 
   const handleExploreDemo = async () => {
-    await loginDemoAccount();
-    showToast('Entered Maya Lin’s demo space.', 'mint');
-    navigate('/dashboard');
+    try {
+      await loginDemoAccount();
+      showToast('Entered Maya Lin’s demo space.', 'mint');
+      navigate('/dashboard');
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Unable to start demo session. Check backend server.',
+        'coral'
+      );
+    }
   };
 
   return (
