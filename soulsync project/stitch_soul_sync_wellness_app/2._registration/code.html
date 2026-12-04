@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soul Sync — Create Account or Sign In</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6D28D9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDD6FE',
+        'on-primary-container': '#3B0764',
+        'secondary': '#0369A1',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBEAFE',
+        'on-secondary-container': '#1E3A8A',
+        'tertiary': '#FDE047',
+        'on-tertiary': '#261F3D',
+        'tertiary-container': '#FEF3C7',
+        'on-tertiary-container': '#78350F',
+        'error': '#BE185D',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE7F3',
+        'on-error-container': '#831843',
+        'coral': '#BE185D',
+        'on-coral': '#FFFFFF',
+        'coral-soft': '#FCE7F3',
+        'golden': '#B45309',
+        'on-golden': '#FFFFFF',
+        'golden-soft': '#FEF3C7',
+        'sky': '#0369A1',
+        'on-sky': '#FFFFFF',
+        'sky-soft': '#DBEAFE',
+        'mint': '#047857',
+        'on-mint': '#FFFFFF',
+        'mint-soft': '#D1FAE5',
+        'background': '#EDE9F6',
+        'on-background': '#261F3D',
+        'surface': '#EDE9F6',
+        'surface-dim': '#E0DAF0',
+        'surface-bright': '#F6F4FC',
+        'surface-container-lowest': '#F6F4FC',
+        'surface-container-low': '#E5E0F1',
+        'surface-container': '#EDE9F6',
+        'surface-container-high': '#F4F1FA',
+        'surface-container-highest': '#DDD6EC',
+        'on-surface': '#261F3D',
+        'on-surface-variant': '#554B73',
+        'outline': '#C8C0DC',
+        'outline-variant': '#DDD6EC',
+        'inverse-surface': '#261F3D',
+        'inverse-on-surface': '#EDE9F6',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'metric': ['"Red Hat Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'metric-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'metric-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'bubble-spring': '350ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'bubble-spring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'bubble-spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&amp;family=Alata&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .neo-card {
+      background: linear-gradient(145deg, #F6F3FD, #E6E0F4);
+      box-shadow: 10px 10px 24px #CEC7E0, -10px -10px 24px #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+    .neo-inset {
+      background: #E5E0F1;
+      box-shadow: inset 5px 5px 11px #CCC5DE, inset -5px -5px 11px #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    .neo-btn {
+      background: linear-gradient(145deg, #F5F2FC, #E4DEF2);
+      box-shadow: 5px 5px 12px #CEC7E0, -5px -5px 12px #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+    .neo-btn-primary {
+      background: linear-gradient(145deg, #7C3AED, #5B21B6);
+      box-shadow: 6px 6px 16px #C4B5FD, -4px -4px 12px #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .neo-btn-primary:hover { transform: translateY(-1px); opacity: 0.96; }
+    .neo-lavender { background: linear-gradient(145deg, #EDE9FE, #DDD6FE); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.75); }
+    .neo-mint { background: linear-gradient(145deg, #E8FDF4, #D1FAE5); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.75); }
+    .neo-sky { background: linear-gradient(145deg, #EFF6FF, #DBEAFE); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.75); }
+    .neo-coral { background: linear-gradient(145deg, #FDF2F8, #FCE7F3); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.75); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full grid grid-cols-1 lg:grid-cols-12 p-6 lg:p-10 gap-8 items-stretch max-w-7xl mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Brand & Value Panel -->
+    <aside class="lg:col-span-5 neo-card rounded-xl p-10 flex flex-col justify-between gap-8">
+      <a href="../01-splash/SplashWelcome.html" class="inline-flex items-center gap-3 self-start">
+        <div class="w-11 h-11 rounded-full neo-lavender flex items-center justify-center">
+          <span class="material-symbols-outlined text-primary text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">self_improvement</span>
+        </div>
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Soul Sync</span>
+      </a>
+
+      <div class="flex flex-col gap-5 max-w-md">
+        <span class="inline-flex self-start px-3.5 py-1 rounded-full neo-lavender font-label text-label-sm text-primary" data-design-text-token="label-sm">Step 1 of 3 · Account</span>
+        <h1 class="font-display text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+          Your private space for daily balance.
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+          Track hydration, sleep, pastel mood bubbles, and screen habits in one calm lavender workspace.
+        </p>
+        <div class="grid grid-cols-2 gap-4 pt-2">
+          <div class="p-4 rounded-lg neo-mint">
+            <span class="w-3 h-3 rounded-full bg-mint inline-block mb-2"></span>
+            <p class="font-title text-title-md text-on-surface">Mood Bubbles</p>
+            <p class="font-body text-body-md text-on-surface-variant">Interactive 4-quadrant check-in</p>
+          </div>
+          <div class="p-4 rounded-lg neo-sky">
+            <span class="w-3 h-3 rounded-full bg-sky inline-block mb-2"></span>
+            <p class="font-title text-title-md text-on-surface">Weekly Reports</p>
+            <p class="font-body text-body-md text-on-surface-variant">7-day supportive trends</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-lg neo-coral flex items-center gap-3">
+        <span class="material-symbols-outlined text-on-error-container text-title-md shrink-0" aria-hidden="true">lock</span>
+        <p class="font-body text-label-sm text-on-error-container" data-design-text-token="label-sm">
+          Your wellness reflections are private and encrypted.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Right Auth Card -->
+    <main class="lg:col-span-7 flex items-center justify-center">
+      <div class="w-full max-w-md p-8 rounded-xl neo-card flex flex-col gap-6">
+        <div class="flex flex-col gap-2">
+          <h2 id="auth-heading" class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+            Create your account
+          </h2>
+          <p id="auth-sub" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Begin tracking your physical, mental, and daily lifestyle patterns.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-full neo-inset" role="tablist">
+          <button id="tab-register" type="button" role="tab" aria-selected="true" onclick="setAuthMode(&#39;register&#39;)" class="py-2.5 rounded-full neo-btn text-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Register</span>
+          </button>
+          <button id="tab-login" type="button" role="tab" aria-selected="false" onclick="setAuthMode(&#39;login&#39;)" class="py-2.5 rounded-full text-on-surface-variant font-label text-label-lg hover:text-on-surface">
+            <span data-design-text-token="label-lg">Log In</span>
+          </button>
+        </div>
+
+        <form class="flex flex-col gap-4" onsubmit="event.preventDefault(); window.location.href=&#39;../03-personal-info/PersonalInformationSetup.html&#39;;">
+          <label id="field-fullname" class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Full name</span>
+            <input type="text" placeholder="Maya Lin" required class="w-full px-4 py-3 rounded-md neo-inset text-on-surface placeholder-on-surface-variant font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Email</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-4 text-primary text-title-md pointer-events-none" aria-hidden="true">mail</span>
+              <input type="email" placeholder="maya@soulsync.app" inputmode="email" required class="w-full pl-11 pr-4 py-3 rounded-md neo-inset text-on-surface placeholder-on-surface-variant font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Password</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-4 text-primary text-title-md pointer-events-none" aria-hidden="true">lock</span>
+              <input id="password-input" type="password" placeholder="At least 8 characters" required class="w-full pl-11 pr-12 py-3 rounded-md neo-inset text-on-surface placeholder-on-surface-variant font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <button type="button" onclick="togglePass(&#39;password-input&#39;, this)" aria-label="Show password" class="absolute right-3 p-1 text-on-surface-variant hover:text-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <label id="field-confirm" class="flex flex-col gap-1.5">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Confirm password</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-4 text-primary text-title-md pointer-events-none" aria-hidden="true">verified_user</span>
+              <input id="confirm-input" type="password" placeholder="Re-enter your password" class="w-full pl-11 pr-12 py-3 rounded-md neo-inset text-on-surface placeholder-on-surface-variant font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <button type="button" onclick="togglePass(&#39;confirm-input&#39;, this)" aria-label="Show confirm password" class="absolute right-3 p-1 text-on-surface-variant hover:text-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <div class="flex items-center justify-end">
+            <button type="button" onclick="document.getElementById(&#39;forgot-banner&#39;).classList.remove(&#39;hidden&#39;)" class="font-label text-label-sm text-primary hover:underline">
+              <span data-design-text-token="label-sm">Forgot password?</span>
+            </button>
+          </div>
+
+          <div id="forgot-banner" class="hidden p-3.5 rounded-md neo-sky flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-sky text-title-md shrink-0" aria-hidden="true">info</span>
+            <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">
+              Enter your email above and we&#39;ll send a reset link right away.
+            </p>
+          </div>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full mt-2 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full neo-btn-primary text-on-primary font-label text-label-lg">
+            <span id="submit-label" data-design-text-token="label-lg">Create Account</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function togglePass(id, btn) {
+      const input = document.getElementById(id);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+    function setAuthMode(mode) {
+      const isReg = mode === 'register';
+      document.getElementById('field-fullname').classList.toggle('hidden', !isReg);
+      document.getElementById('field-confirm').classList.toggle('hidden', !isReg);
+      document.getElementById('auth-heading').textContent = isReg ? 'Create your account' : 'Welcome back';
+      document.getElementById('auth-sub').textContent = isReg
+        ? 'Begin tracking your physical, mental, and daily lifestyle patterns.'
+        : 'Sign in to continue your daily check-ins and personal insights.';
+      document.getElementById('submit-label').textContent = isReg ? 'Create Account' : 'Sign In';
+      document.getElementById('tab-register').className = isReg
+        ? 'py-2.5 rounded-full neo-btn text-primary font-label text-label-lg'
+        : 'py-2.5 rounded-full text-on-surface-variant font-label text-label-lg hover:text-on-surface';
+      document.getElementById('tab-login').className = !isReg
+        ? 'py-2.5 rounded-full neo-btn text-primary font-label text-label-lg'
+        : 'py-2.5 rounded-full text-on-surface-variant font-label text-label-lg hover:text-on-surface';
+    }
+    try {
+      if (new URLSearchParams(window.location.search).get('mode') === 'login') setAuthMode('login');
+    } catch (e) {}
+  </script>
+
+
+</body></html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soul Sync — Daily Lifestyle Assessment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6D28D9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDD6FE',
+        'on-primary-container': '#3B0764',
+        'secondary': '#0369A1',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBEAFE',
+        'on-secondary-container': '#1E3A8A',
+        'tertiary': '#FDE047',
+        'on-tertiary': '#261F3D',
+        'tertiary-container': '#FEF3C7',
+        'on-tertiary-container': '#78350F',
+        'error': '#BE185D',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE7F3',
+        'on-error-container': '#831843',
+        'coral': '#BE185D',
+        'on-coral': '#FFFFFF',
+        'coral-soft': '#FCE7F3',
+        'golden': '#B45309',
+        'on-golden': '#FFFFFF',
+        'golden-soft': '#FEF3C7',
+        'sky': '#0369A1',
+        'on-sky': '#FFFFFF',
+        'sky-soft': '#DBEAFE',
+        'mint': '#047857',
+        'on-mint': '#FFFFFF',
+        'mint-soft': '#D1FAE5',
+        'background': '#EDE9F6',
+        'on-background': '#261F3D',
+        'surface': '#EDE9F6',
+        'surface-dim': '#E0DAF0',
+        'surface-bright': '#F6F4FC',
+        'surface-container-lowest': '#F6F4FC',
+        'surface-container-low': '#E5E0F1',
+        'surface-container': '#EDE9F6',
+        'surface-container-high': '#F4F1FA',
+        'surface-container-highest': '#DDD6EC',
+        'on-surface': '#261F3D',
+        'on-surface-variant': '#554B73',
+        'outline': '#C8C0DC',
+        'outline-variant': '#DDD6EC',
+        'inverse-surface': '#261F3D',
+        'inverse-on-surface': '#EDE9F6',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'metric': ['"Red Hat Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'metric-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'metric-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'bubble-spring': '350ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'bubble-spring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'bubble-spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&amp;family=Alata&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .neo-card { background: linear-gradient(145deg, #F6F3FD, #E6E0F4); box-shadow: 9px 9px 20px #CEC7E0, -9px -9px 20px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-inset { background: #E5E0F1; box-shadow: inset 5px 5px 11px #CCC5DE, inset -5px -5px 11px #FFFFFF; border: 1px solid rgba(255,255,255,0.5); }
+    .neo-btn { background: linear-gradient(145deg, #F5F2FC, #E4DEF2); box-shadow: 5px 5px 12px #CEC7E0, -5px -5px 12px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-btn-primary { background: linear-gradient(145deg, #7C3AED, #5B21B6); box-shadow: 6px 6px 16px #C4B5FD, -4px -4px 12px #FFFFFF; border: 1px solid rgba(255,255,255,0.3); }
+    .neo-sky { background: linear-gradient(145deg, #EFF6FF, #DBEAFE); box-shadow: 6px 6px 14px #CEC7E0, -6px -6px 14px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-mint { background: linear-gradient(145deg, #E8FDF4, #D1FAE5); box-shadow: 6px 6px 14px #CEC7E0, -6px -6px 14px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[1024px] w-full max-w-5xl mx-auto px-8 py-10 flex flex-col justify-between gap-8" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-6">
+      <header class="flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <a href="../07c-mental-reflection/MoodReflection.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full neo-btn text-on-surface font-label text-label-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span>Mood Reflection</span>
+          </a>
+          <span class="px-4 py-1.5 rounded-full neo-sky text-sky font-label text-label-sm" data-design-text-token="label-sm">3 of 3 · Daily Lifestyle</span>
+          <span class="w-28"></span>
+        </div>
+        <div class="w-full h-3 rounded-full neo-inset p-0.5 overflow-hidden">
+          <div class="w-full h-full rounded-full bg-sky"></div>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Screen time &amp; daily flow</h1>
+          <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Log how your digital and focus hours balanced out today.</p>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <!-- Screen Time Card -->
+        <section class="p-6 rounded-xl neo-card flex flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Screen Time</h2>
+            <span id="total-screen" class="font-metric text-metric-lg text-sky tabular-nums" data-design-text-token="metric-lg">4.5 h</span>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between">
+              <label for="st-total" class="font-body text-body-md text-on-surface-variant">Total screen time</label>
+              <span id="st-total-val" class="font-metric text-metric-sm text-on-surface tabular-nums">4h 30m</span>
+            </div>
+            <input id="st-total" type="range" min="0" max="14" step="0.5" value="4.5" oninput="fmtHrs(this, &#39;st-total-val&#39;)" class="w-full accent-sky">
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-sm text-on-surface-variant">Work-related (hrs)</span>
+              <input type="number" step="0.5" value="2.5" class="w-full px-3.5 py-2.5 rounded-md neo-inset text-on-surface font-metric text-metric-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-sm text-on-surface-variant">Personal (hrs)</span>
+              <input type="number" step="0.5" value="2.2" class="w-full px-3.5 py-2.5 rounded-md neo-inset text-on-surface font-metric text-metric-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-sm text-on-surface-variant">Social media (hrs)</span>
+              <input type="number" step="0.5" value="1.0" class="w-full px-3.5 py-2.5 rounded-md neo-inset text-on-surface font-metric text-metric-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-sm text-on-surface-variant">Entertainment (hrs)</span>
+              <input type="number" step="0.5" value="1.2" class="w-full px-3.5 py-2.5 rounded-md neo-inset text-on-surface font-metric text-metric-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+          </div>
+        </section>
+
+        <!-- Productivity Card -->
+        <section class="p-6 rounded-xl neo-card flex flex-col justify-between gap-5">
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Productivity &amp; Rest</h2>
+          <div class="grid grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-sm text-on-surface-variant">Study hours</span>
+              <input type="number" step="0.5" value="2.0" class="w-full px-3.5 py-2.5 rounded-md neo-inset text-on-surface font-metric text-metric-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-sm text-on-surface-variant">Working hours</span>
+              <input type="number" step="0.5" value="4.0" class="w-full px-3.5 py-2.5 rounded-md neo-inset text-on-surface font-metric text-metric-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-sm text-on-surface-variant">Break duration (min)</span>
+              <input type="number" step="5" value="45" class="w-full px-3.5 py-2.5 rounded-md neo-inset text-on-surface font-metric text-metric-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-sm text-on-surface-variant">Personal &amp; hobby (hrs)</span>
+              <input type="number" step="0.5" value="1.5" class="w-full px-3.5 py-2.5 rounded-md neo-inset text-on-surface font-metric text-metric-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+          </div>
+          <div class="p-4 rounded-lg neo-mint">
+            <p class="font-body text-body-md text-on-surface">Balanced focus-to-break ratio today. Completing this step unlocks your daily Soul Sync analysis.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="flex items-center justify-between">
+      <a href="../05-dashboard/MainDashboard.html" class="px-7 py-3.5 rounded-full neo-btn text-on-surface font-label text-label-lg">
+        <span data-design-text-token="label-lg">Back</span>
+      </a>
+      <a href="../09-daily-analysis/SoulSyncDailyAnalysis.html" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full neo-btn-primary text-on-primary font-label text-label-lg">
+        <span data-design-text-token="label-lg">View Daily Analysis</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    function fmtHrs(slider, targetId) {
+      const h = Math.floor(slider.value);
+      const m = Math.round((slider.value - h) * 60);
+      document.getElementById(targetId).textContent = `${h}h ${m < 10 ? '0' + m : m}m`;
+      document.getElementById('total-screen').textContent = `${Number(slider.value).toFixed(1)} h`;
+    }
+  </script>
+
+
+</body></html>

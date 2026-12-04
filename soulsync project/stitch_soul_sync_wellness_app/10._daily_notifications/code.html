@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soul Sync — Daily Personalized Notifications</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6D28D9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDD6FE',
+        'on-primary-container': '#3B0764',
+        'secondary': '#0369A1',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBEAFE',
+        'on-secondary-container': '#1E3A8A',
+        'tertiary': '#FDE047',
+        'on-tertiary': '#261F3D',
+        'tertiary-container': '#FEF3C7',
+        'on-tertiary-container': '#78350F',
+        'error': '#BE185D',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE7F3',
+        'on-error-container': '#831843',
+        'coral': '#BE185D',
+        'on-coral': '#FFFFFF',
+        'coral-soft': '#FCE7F3',
+        'golden': '#B45309',
+        'on-golden': '#FFFFFF',
+        'golden-soft': '#FEF3C7',
+        'sky': '#0369A1',
+        'on-sky': '#FFFFFF',
+        'sky-soft': '#DBEAFE',
+        'mint': '#047857',
+        'on-mint': '#FFFFFF',
+        'mint-soft': '#D1FAE5',
+        'background': '#EDE9F6',
+        'on-background': '#261F3D',
+        'surface': '#EDE9F6',
+        'surface-dim': '#E0DAF0',
+        'surface-bright': '#F6F4FC',
+        'surface-container-lowest': '#F6F4FC',
+        'surface-container-low': '#E5E0F1',
+        'surface-container': '#EDE9F6',
+        'surface-container-high': '#F4F1FA',
+        'surface-container-highest': '#DDD6EC',
+        'on-surface': '#261F3D',
+        'on-surface-variant': '#554B73',
+        'outline': '#C8C0DC',
+        'outline-variant': '#DDD6EC',
+        'inverse-surface': '#261F3D',
+        'inverse-on-surface': '#EDE9F6',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'metric': ['"Red Hat Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'metric-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'metric-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'bubble-spring': '350ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'bubble-spring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'bubble-spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&amp;family=Alata&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .neo-card { background: linear-gradient(145deg, #F6F3FD, #E6E0F4); box-shadow: 9px 9px 20px #CEC7E0, -9px -9px 20px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-btn { background: linear-gradient(145deg, #F5F2FC, #E4DEF2); box-shadow: 5px 5px 12px #CEC7E0, -5px -5px 12px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-mint { background: linear-gradient(145deg, #E8FDF4, #D1FAE5); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-sky { background: linear-gradient(145deg, #EFF6FF, #DBEAFE); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-golden { background: linear-gradient(145deg, #FFFBEB, #FEF3C7); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-coral { background: linear-gradient(145deg, #FDF2F8, #FCE7F3); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[1024px] w-full max-w-5xl mx-auto px-8 py-10 flex flex-col gap-8" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="flex items-center justify-between">
+      <a href="../05-dashboard/MainDashboard.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full neo-btn text-on-surface font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        <span>Dashboard</span>
+      </a>
+      <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Gentle Nudges &amp; Notifications</h1>
+      <span class="w-24"></span>
+    </header>
+
+    <!-- Live Pop-up Preview -->
+    <section class="p-5 rounded-xl neo-mint flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-11 h-11 rounded-full neo-card flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-mint text-title-lg" aria-hidden="true">self_improvement</span>
+        </div>
+        <div>
+          <span class="font-label text-label-sm text-mint">Live Pop-up Preview</span>
+          <p class="font-body text-body-md text-on-surface">Take a moment to relax and reconnect with yourself.</p>
+        </div>
+      </div>
+      <button type="button" onclick="this.closest(&#39;section&#39;).classList.add(&#39;hidden&#39;)" aria-label="Dismiss preview" class="p-2 rounded-full neo-btn text-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </section>
+
+    <!-- 2-Column Notification Grid -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+      <article class="p-6 rounded-xl neo-card flex flex-col justify-between gap-4">
+        <header class="flex items-start gap-4">
+          <div class="w-11 h-11 rounded-full neo-sky flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-sky text-title-lg" aria-hidden="true">bedtime</span>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface">Rest Pattern</h2>
+              <span class="font-metric text-metric-sm text-on-surface-variant">08:30 AM</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant mt-1">Your sleep duration was lower than your usual pattern.</p>
+          </div>
+        </header>
+        <footer class="flex items-center justify-end gap-2.5">
+          <button type="button" onclick="this.closest(&#39;article&#39;).remove()" class="px-4 py-2 rounded-full neo-btn text-on-surface-variant font-label text-label-sm">Dismiss</button>
+          <a href="../06-physical-health/PhysicalHealthAssessment.html" class="px-4 py-2 rounded-full neo-sky text-sky font-label text-label-sm">Review Sleep</a>
+        </footer>
+      </article>
+
+      <article class="p-6 rounded-xl neo-card flex flex-col justify-between gap-4">
+        <header class="flex items-start gap-4">
+          <div class="w-11 h-11 rounded-full neo-mint flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-mint text-title-lg" aria-hidden="true">directions_walk</span>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface">Movement Streak</h2>
+              <span class="font-metric text-metric-sm text-on-surface-variant">05:15 PM</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant mt-1">You maintained a consistent exercise routine today!</p>
+          </div>
+        </header>
+        <footer class="flex items-center justify-end">
+          <button type="button" onclick="this.closest(&#39;article&#39;).remove()" class="px-4 py-2 rounded-full neo-mint text-mint font-label text-label-sm">Celebrate</button>
+        </footer>
+      </article>
+
+      <article class="p-6 rounded-xl neo-card flex flex-col justify-between gap-4">
+        <header class="flex items-start gap-4">
+          <div class="w-11 h-11 rounded-full neo-golden flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-tertiary text-title-lg" aria-hidden="true">hourglass_bottom</span>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface">Screen Pause</h2>
+              <span class="font-metric text-metric-sm text-on-surface-variant">07:45 PM</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant mt-1">You&#39;ve spent more time on screens today. Consider taking a short break.</p>
+          </div>
+        </header>
+        <footer class="flex items-center justify-end gap-2.5">
+          <button type="button" onclick="this.closest(&#39;article&#39;).remove()" class="px-4 py-2 rounded-full neo-btn text-on-surface-variant font-label text-label-sm">Got it</button>
+          <a href="../07a-mental-quadrant/MoodQuadrantCheckin.html" class="px-4 py-2 rounded-full neo-golden text-on-tertiary-container font-label text-label-sm">Check Mood</a>
+        </footer>
+      </article>
+
+      <article class="p-6 rounded-xl neo-card flex flex-col justify-between gap-4">
+        <header class="flex items-start gap-4">
+          <div class="w-11 h-11 rounded-full neo-coral flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-error-container text-title-lg" aria-hidden="true">favorite</span>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface">Evening Wind-Down</h2>
+              <span class="font-metric text-metric-sm text-on-surface-variant">09:00 PM</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant mt-1">Take a moment to relax and reconnect with yourself before sleep.</p>
+          </div>
+        </header>
+        <footer class="flex items-center justify-end">
+          <a href="../07c-mental-reflection/MoodReflection.html" class="px-4 py-2 rounded-full neo-coral text-on-error-container font-label text-label-sm">Open Journal</a>
+        </footer>
+      </article>
+    </section>
+  </main>
+
+
+</body></html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soul Sync — Weekly Wellness Report</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6D28D9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDD6FE',
+        'on-primary-container': '#3B0764',
+        'secondary': '#0369A1',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBEAFE',
+        'on-secondary-container': '#1E3A8A',
+        'tertiary': '#FDE047',
+        'on-tertiary': '#261F3D',
+        'tertiary-container': '#FEF3C7',
+        'on-tertiary-container': '#78350F',
+        'error': '#BE185D',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE7F3',
+        'on-error-container': '#831843',
+        'coral': '#BE185D',
+        'on-coral': '#FFFFFF',
+        'coral-soft': '#FCE7F3',
+        'golden': '#B45309',
+        'on-golden': '#FFFFFF',
+        'golden-soft': '#FEF3C7',
+        'sky': '#0369A1',
+        'on-sky': '#FFFFFF',
+        'sky-soft': '#DBEAFE',
+        'mint': '#047857',
+        'on-mint': '#FFFFFF',
+        'mint-soft': '#D1FAE5',
+        'background': '#EDE9F6',
+        'on-background': '#261F3D',
+        'surface': '#EDE9F6',
+        'surface-dim': '#E0DAF0',
+        'surface-bright': '#F6F4FC',
+        'surface-container-lowest': '#F6F4FC',
+        'surface-container-low': '#E5E0F1',
+        'surface-container': '#EDE9F6',
+        'surface-container-high': '#F4F1FA',
+        'surface-container-highest': '#DDD6EC',
+        'on-surface': '#261F3D',
+        'on-surface-variant': '#554B73',
+        'outline': '#C8C0DC',
+        'outline-variant': '#DDD6EC',
+        'inverse-surface': '#261F3D',
+        'inverse-on-surface': '#EDE9F6',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'metric': ['"Red Hat Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'metric-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'metric-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'bubble-spring': '350ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'bubble-spring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'bubble-spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&amp;family=Alata&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .neo-card { background: linear-gradient(145deg, #F6F3FD, #E6E0F4); box-shadow: 9px 9px 20px #CEC7E0, -9px -9px 20px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-inset { background: #E5E0F1; box-shadow: inset 5px 5px 11px #CCC5DE, inset -5px -5px 11px #FFFFFF; border: 1px solid rgba(255,255,255,0.5); }
+    .neo-btn-primary { background: linear-gradient(145deg, #7C3AED, #5B21B6); box-shadow: 6px 6px 16px #C4B5FD, -4px -4px 12px #FFFFFF; border: 1px solid rgba(255,255,255,0.3); }
+    .neo-lavender { background: linear-gradient(145deg, #EDE9FE, #DDD6FE); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-mint { background: linear-gradient(145deg, #E8FDF4, #D1FAE5); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-sky { background: linear-gradient(145deg, #EFF6FF, #DBEAFE); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-golden { background: linear-gradient(145deg, #FFFBEB, #FEF3C7); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-coral { background: linear-gradient(145deg, #FDF2F8, #FCE7F3); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex p-4 lg:p-6 gap-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="w-64 shrink-0 rounded-xl neo-card p-6 flex flex-col justify-between">
+      <div class="flex flex-col gap-8">
+        <a href="../05-dashboard/MainDashboard.html" class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full neo-lavender flex items-center justify-center">
+            <span class="material-symbols-outlined text-primary text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">self_improvement</span>
+          </div>
+          <span class="font-headline text-headline-md text-on-surface">Soul Sync</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-2.5">
+          <a href="../05-dashboard/MainDashboard.html" class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+            <span>Home</span>
+          </a>
+          <a href="../06-physical-health/PhysicalHealthAssessment.html" class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add_circle</span>
+            <span>Check-in</span>
+          </a>
+          <a href="../09-daily-analysis/SoulSyncDailyAnalysis.html" class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+            <span>Insights</span>
+          </a>
+          <a href="../11-weekly-report/WeeklyWellnessReport.html" aria-current="page" class="flex items-center gap-3 px-4 py-3 rounded-lg neo-lavender text-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bar_chart</span>
+            <span>Weekly Report</span>
+          </a>
+          <a href="../12-profile-settings/ProfileAndSettings.html" class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span>Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 rounded-lg neo-inset flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full neo-mint flex items-center justify-center shrink-0">
+          <span class="font-title text-title-md text-mint">ML</span>
+        </div>
+        <div class="min-w-0">
+          <p class="font-label text-label-sm text-on-surface truncate">Maya Lin</p>
+          <p class="font-body text-label-sm text-on-surface-variant truncate">Student</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 p-4 lg:p-6 flex flex-col gap-6 max-w-6xl">
+      <header class="flex items-center justify-between gap-4">
+        <div>
+          <span class="font-label text-label-sm text-primary">7-Day Report · Nov 25 – Dec 1</span>
+          <h1 class="font-headline text-headline-lg text-on-surface">Weekly Wellness Report</h1>
+        </div>
+        <button type="button" onclick="showDownloadToast()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full neo-btn-primary text-on-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+          <span>Download Report</span>
+        </button>
+      </header>
+
+      <div id="download-toast" class="hidden p-4 rounded-xl neo-lavender flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">check_circle</span>
+        <span class="font-body text-body-md text-on-surface">Weekly report summary prepared for export.</span>
+      </div>
+
+      <!-- 4-Column Pastel KPI Row -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+        <div class="p-5 rounded-xl neo-mint flex flex-col gap-1">
+          <span class="font-label text-label-sm text-mint">Avg Sleep</span>
+          <span class="font-metric text-metric-lg text-on-surface tabular-nums">7h 22m</span>
+          <span class="font-body text-label-sm text-on-surface-variant">+18m vs last week</span>
+        </div>
+        <div class="p-5 rounded-xl neo-sky flex flex-col gap-1">
+          <span class="font-label text-label-sm text-sky">Avg Water</span>
+          <span class="font-metric text-metric-lg text-on-surface tabular-nums">1.9 L</span>
+          <span class="font-body text-label-sm text-on-surface-variant">95% of daily goal</span>
+        </div>
+        <div class="p-5 rounded-xl neo-golden flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-tertiary-container">Total Exercise</span>
+          <span class="font-metric text-metric-lg text-on-surface tabular-nums">3h 45m</span>
+          <span class="font-body text-label-sm text-on-surface-variant">5 active days</span>
+        </div>
+        <div class="p-5 rounded-xl neo-coral flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-error-container">Avg Screen Time</span>
+          <span class="font-metric text-metric-lg text-on-surface tabular-nums">4h 55m</span>
+          <span class="font-body text-label-sm text-on-error-container">Study/Work: 5.8h/day</span>
+        </div>
+      </section>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <section class="p-6 rounded-xl neo-card flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-on-surface">Mood Distribution</h2>
+            <span class="font-label text-label-sm text-on-surface-variant">14 check-ins</span>
+          </div>
+          <div class="w-full h-6 rounded-full neo-inset p-1 overflow-hidden flex gap-1">
+            <div class="w-[42%] rounded-l-full bg-mint"></div>
+            <div class="w-[30%] bg-tertiary"></div>
+            <div class="w-[18%] bg-sky"></div>
+            <div class="w-[10%] rounded-r-full bg-coral"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 font-label text-label-sm text-on-surface-variant">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-mint"></span>Calm &amp; At Ease (42%)</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-tertiary"></span>Focused &amp; Curious (30%)</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-sky"></span>Tired (18%)</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-coral"></span>Stressed (10%)</div>
+          </div>
+        </section>
+
+        <section class="p-6 rounded-xl neo-card flex flex-col justify-between gap-4">
+          <h2 class="font-title text-title-lg text-on-surface">Weekly Focus &amp; Energy</h2>
+          <div class="grid grid-cols-7 gap-3 items-end h-32 pt-2">
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full h-[65%] rounded-t-md bg-mint"></div><span class="font-label text-label-sm text-on-surface-variant">Mon</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full h-[80%] rounded-t-md bg-mint"></div><span class="font-label text-label-sm text-on-surface-variant">Tue</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full h-[55%] rounded-t-md bg-sky"></div><span class="font-label text-label-sm text-on-surface-variant">Wed</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full h-[88%] rounded-t-md bg-tertiary"></div><span class="font-label text-label-sm text-on-surface-variant">Thu</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full h-[72%] rounded-t-md bg-mint"></div><span class="font-label text-label-sm text-on-surface-variant">Fri</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full h-[45%] rounded-t-md bg-sky"></div><span class="font-label text-label-sm text-on-surface-variant">Sat</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full h-[78%] rounded-t-md bg-mint"></div><span class="font-label text-label-sm text-on-surface-variant">Sun</span></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 3-Column Reflection Row -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+        <article class="p-5 rounded-xl neo-card flex flex-col gap-2">
+          <span class="font-label text-label-sm text-mint">Positive Habits</span>
+          <p class="font-body text-body-md text-on-surface">Consistent 30-minute walks on 5 days and steady hydration above 1.8 L.</p>
+        </article>
+        <article class="p-5 rounded-xl neo-card flex flex-col gap-2">
+          <span class="font-label text-label-sm text-on-tertiary-container">Areas for Attention</span>
+          <p class="font-body text-body-md text-on-surface">Late-evening social media peaked on Wednesday and Saturday, aligning with lower next-morning energy.</p>
+        </article>
+        <article class="p-5 rounded-xl neo-lavender flex flex-col gap-2">
+          <span class="font-label text-label-sm text-primary">Upcoming Week Suggestion</span>
+          <p class="font-body text-body-md text-on-surface">Try keeping your 45-minute midday break screen-free to sustain afternoon focus.</p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function showDownloadToast() {
+      const toast = document.getElementById('download-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+  </script>
+
+
+</body></html>

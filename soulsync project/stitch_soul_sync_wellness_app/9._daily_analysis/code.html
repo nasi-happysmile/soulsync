@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soul Sync — Daily Analysis</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6D28D9',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DDD6FE',
+        'on-primary-container': '#3B0764',
+        'secondary': '#0369A1',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DBEAFE',
+        'on-secondary-container': '#1E3A8A',
+        'tertiary': '#FDE047',
+        'on-tertiary': '#261F3D',
+        'tertiary-container': '#FEF3C7',
+        'on-tertiary-container': '#78350F',
+        'error': '#BE185D',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE7F3',
+        'on-error-container': '#831843',
+        'coral': '#BE185D',
+        'on-coral': '#FFFFFF',
+        'coral-soft': '#FCE7F3',
+        'golden': '#B45309',
+        'on-golden': '#FFFFFF',
+        'golden-soft': '#FEF3C7',
+        'sky': '#0369A1',
+        'on-sky': '#FFFFFF',
+        'sky-soft': '#DBEAFE',
+        'mint': '#047857',
+        'on-mint': '#FFFFFF',
+        'mint-soft': '#D1FAE5',
+        'background': '#EDE9F6',
+        'on-background': '#261F3D',
+        'surface': '#EDE9F6',
+        'surface-dim': '#E0DAF0',
+        'surface-bright': '#F6F4FC',
+        'surface-container-lowest': '#F6F4FC',
+        'surface-container-low': '#E5E0F1',
+        'surface-container': '#EDE9F6',
+        'surface-container-high': '#F4F1FA',
+        'surface-container-highest': '#DDD6EC',
+        'on-surface': '#261F3D',
+        'on-surface-variant': '#554B73',
+        'outline': '#C8C0DC',
+        'outline-variant': '#DDD6EC',
+        'inverse-surface': '#261F3D',
+        'inverse-on-surface': '#EDE9F6',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'metric': ['"Red Hat Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'metric-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'metric-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'bubble-spring': '350ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'bubble-spring': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'bubble-spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@500;600;700&amp;family=Alata&amp;family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .neo-card { background: linear-gradient(145deg, #F6F3FD, #E6E0F4); box-shadow: 9px 9px 20px #CEC7E0, -9px -9px 20px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-inset { background: #E5E0F1; box-shadow: inset 5px 5px 11px #CCC5DE, inset -5px -5px 11px #FFFFFF; border: 1px solid rgba(255,255,255,0.5); }
+    .neo-btn { background: linear-gradient(145deg, #F5F2FC, #E4DEF2); box-shadow: 5px 5px 12px #CEC7E0, -5px -5px 12px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-lavender { background: linear-gradient(145deg, #EDE9FE, #DDD6FE); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-mint { background: linear-gradient(145deg, #E8FDF4, #D1FAE5); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-sky { background: linear-gradient(145deg, #EFF6FF, #DBEAFE); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+    .neo-golden { background: linear-gradient(145deg, #FFFBEB, #FEF3C7); box-shadow: 7px 7px 16px #CEC7E0, -7px -7px 16px #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex p-4 lg:p-6 gap-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="w-64 shrink-0 rounded-xl neo-card p-6 flex flex-col justify-between">
+      <div class="flex flex-col gap-8">
+        <a href="../05-dashboard/MainDashboard.html" class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full neo-lavender flex items-center justify-center">
+            <span class="material-symbols-outlined text-primary text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">self_improvement</span>
+          </div>
+          <span class="font-headline text-headline-md text-on-surface">Soul Sync</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-2.5">
+          <a href="../05-dashboard/MainDashboard.html" class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+            <span>Home</span>
+          </a>
+          <a href="../06-physical-health/PhysicalHealthAssessment.html" class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add_circle</span>
+            <span>Check-in</span>
+          </a>
+          <a href="../09-daily-analysis/SoulSyncDailyAnalysis.html" aria-current="page" class="flex items-center gap-3 px-4 py-3 rounded-lg neo-lavender text-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">auto_awesome</span>
+            <span>Insights</span>
+          </a>
+          <a href="../11-weekly-report/WeeklyWellnessReport.html" class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+            <span>Weekly Report</span>
+          </a>
+          <a href="../12-profile-settings/ProfileAndSettings.html" class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span>Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 rounded-lg neo-inset flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full neo-mint flex items-center justify-center shrink-0">
+          <span class="font-title text-title-md text-mint">ML</span>
+        </div>
+        <div class="min-w-0">
+          <p class="font-label text-label-sm text-on-surface truncate">Maya Lin</p>
+          <p class="font-body text-label-sm text-on-surface-variant truncate">Student</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 p-4 lg:p-6 flex flex-col gap-6 max-w-6xl">
+      <header class="flex items-center justify-between gap-4">
+        <div>
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">All 3 Check-ins Complete</span>
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Today&#39;s Soul Sync Analysis</h1>
+        </div>
+        <a href="../10-notifications/DailyNotifications.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full neo-btn text-on-surface font-label text-label-sm">
+          <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">notifications</span>
+          <span>Nudges</span>
+        </a>
+      </header>
+
+      <!-- Mood Overview Hero -->
+      <section class="p-6 rounded-xl neo-card flex items-center justify-between gap-6">
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-primary">Mood Overview</span>
+          <h2 class="font-headline text-headline-md text-on-surface">Calm &amp; Curious</h2>
+          <p class="font-body text-body-md text-on-surface-variant">Intensity 3/5 · Influenced by Walk Outside</p>
+        </div>
+        <div class="flex -space-x-3 shrink-0">
+          <span class="w-14 h-14 rounded-full neo-mint"></span>
+          <span class="w-14 h-14 rounded-full neo-golden"></span>
+        </div>
+      </section>
+
+      <!-- Three Dimension Summary Row -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+        <div class="p-5 rounded-xl neo-mint flex flex-col justify-between gap-2">
+          <span class="font-label text-label-sm text-mint">Physical Health</span>
+          <span class="font-metric text-metric-lg text-on-surface tabular-nums">7.5h sleep</span>
+          <span class="font-body text-body-md text-on-surface-variant">1.8 L water · 30m walk</span>
+        </div>
+        <div class="p-5 rounded-xl neo-golden flex flex-col justify-between gap-2">
+          <span class="font-label text-label-sm text-on-tertiary-container">Mental Health</span>
+          <span class="font-metric text-metric-lg text-on-surface tabular-nums">4/5 balance</span>
+          <span class="font-body text-body-md text-on-surface-variant">Grounded &amp; curious</span>
+        </div>
+        <div class="p-5 rounded-xl neo-sky flex flex-col justify-between gap-2">
+          <span class="font-label text-label-sm text-sky">Daily Lifestyle</span>
+          <span class="font-metric text-metric-lg text-on-surface tabular-nums">4.5h screen</span>
+          <span class="font-body text-body-md text-on-surface-variant">6h focus · 45m break</span>
+        </div>
+      </section>
+
+      <!-- Trends + Observations Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <section class="lg:col-span-6 p-6 rounded-xl neo-card flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-on-surface">Daily Habit Trends</h2>
+            <span class="font-label text-label-sm text-on-surface-variant">vs. 7-day baseline</span>
+          </div>
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex justify-between font-label text-label-sm">
+                <span class="text-on-surface">Sleep Duration</span>
+                <span class="font-metric text-mint tabular-nums">7h 30m (+15m)</span>
+              </div>
+              <div class="w-full h-3 rounded-full neo-inset p-0.5 overflow-hidden"><div class="w-4/5 h-full rounded-full bg-mint"></div></div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex justify-between font-label text-label-sm">
+                <span class="text-on-surface">Hydration</span>
+                <span class="font-metric text-sky tabular-nums">1.8 L (90%)</span>
+              </div>
+              <div class="w-full h-3 rounded-full neo-inset p-0.5 overflow-hidden"><div class="w-11/12 h-full rounded-full bg-sky"></div></div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex justify-between font-label text-label-sm">
+                <span class="text-on-surface">Screen Balance</span>
+                <span class="font-metric text-on-tertiary-container tabular-nums">4h 30m (-20m)</span>
+              </div>
+              <div class="w-full h-3 rounded-full neo-inset p-0.5 overflow-hidden"><div class="w-3/5 h-full rounded-full bg-tertiary"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="lg:col-span-6 flex flex-col gap-5">
+          <section class="p-6 rounded-xl neo-card flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">psychology</span>
+              <h2 class="font-title text-title-lg text-on-surface">Personalized Observations</h2>
+            </div>
+            <ul class="flex flex-col gap-2.5 font-body text-body-md text-on-surface-variant">
+              <li class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-mint shrink-0"></span>
+                <span>On days you log a 30-minute outdoor walk, you more often select Calm and Curious mood bubbles.</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky shrink-0"></span>
+                <span>Your evening screen time was 20 minutes lighter than earlier this week, aligning with steadier energy.</span>
+              </li>
+            </ul>
+          </section>
+
+          <section class="p-6 rounded-xl neo-lavender flex flex-col gap-2">
+            <h2 class="font-title text-title-md text-primary">Gentle Suggestions for Tonight</h2>
+            <p class="font-body text-body-md text-on-surface">
+              Pour one last glass of water to hit your 2.0 L goal, and dim screens 30 minutes before your 11:00 PM bedtime.
+            </p>
+          </section>
+        </div>
+      </div>
+
+      <p class="font-body text-label-sm text-on-surface-variant text-center">
+        Observations reflect your personal logs to support self-awareness and are not medical diagnoses.
+      </p>
+    </main>
+  </div>
+
+
+</body></html>
