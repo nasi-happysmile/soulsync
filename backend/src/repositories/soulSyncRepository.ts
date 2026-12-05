@@ -7,7 +7,7 @@ import {
   INITIAL_PINNED_SUGGESTIONS,
   buildDemoCheckins,
 } from '../db/demoData.js';
-import { query, withTransaction } from '../db/pool.js';
+import { pool, query, withTransaction } from '../db/pool.js';
 import {
   generateGoodnightMessage,
   generatePatternNudges,
@@ -256,88 +256,100 @@ export async function findUserAuthByEmail(email: string): Promise<UserAuthRow | 
   return res.rows[0] ?? null;
 }
 
+interface Queryable {
+  query: (text: string, params?: unknown[]) => Promise<unknown>;
+}
+
+interface AggregatedStateRow {
+  user_row: UserRow;
+  privacy_row: PrivacyRow | null;
+  checkin_rows: CheckinRow[];
+  nudge_rows: NudgeRow[];
+  suggestion_texts: string[];
+  summary_rows: MonthlySummaryRow[];
+}
+
 export async function getSoulSyncStateForUser(
   userId: string,
   client?: PoolClient
 ): Promise<SoulSyncState | null> {
-  const run = client ? client.query.bind(client) : query;
+  const sql = `
+    SELECT
+      row_to_json(u_row.*) AS user_row,
+      (
+        SELECT row_to_json(p_row.*)
+        FROM (
+          SELECT gentle_nudges_enabled, weekly_summary_enabled, journal_encryption_enabled,
+                 daily_retention_days, keep_monthly_summaries_indefinitely
+          FROM user_privacy_settings
+          WHERE user_id = u_row.id
+        ) p_row
+      ) AS privacy_row,
+      COALESCE((
+        SELECT json_agg(c_row ORDER BY c_row.checkin_date DESC)
+        FROM (
+          SELECT id, TO_CHAR(checkin_date, 'YYYY-MM-DD') AS checkin_date,
+                 physical_completed, mental_completed, lifestyle_completed,
+                 water_liters, sleep_hours, sleep_quality, exercise_duration,
+                 activity_level, energy_level, outdoor_minutes, regular_meals,
+                 mental_quadrant, emotions, intensity, triggers, custom_trigger,
+                 reflection_prompt, journal_entry, special_event,
+                 total_screen_hours, work_screen_hours, personal_screen_hours,
+                 social_media_hours, entertainment_hours, study_hours, working_hours,
+                 break_minutes, hobby_hours, social_interaction, enjoyable_activity,
+                 goodnight_message, created_at, updated_at
+          FROM daily_checkins
+          WHERE user_id = u_row.id
+        ) c_row
+      ), '[]'::json) AS checkin_rows,
+      COALESCE((
+        SELECT json_agg(n_row ORDER BY n_row.created_at ASC)
+        FROM (
+          SELECT id, category, title, time_label, message, tone, action_label, action_route,
+                 dismissed, celebrated, created_at
+          FROM habit_nudges
+          WHERE user_id = u_row.id
+        ) n_row
+      ), '[]'::json) AS nudge_rows,
+      COALESCE((
+        SELECT json_agg(s.suggestion_text ORDER BY s.created_at ASC)
+        FROM pinned_suggestions s
+        WHERE s.user_id = u_row.id
+      ), '[]'::json) AS suggestion_texts,
+      COALESCE((
+        SELECT json_agg(m_row ORDER BY m_row.created_at DESC)
+        FROM (
+          SELECT id, month_label, avg_sleep_hours, avg_water_liters, avg_screen_hours,
+                 checkin_count, top_emotions, highlight, created_at
+          FROM monthly_summaries
+          WHERE user_id = u_row.id
+        ) m_row
+      ), '[]'::json) AS summary_rows
+    FROM (
+      SELECT id, full_name, email, age, gender, height_cm, weight_kg, health_conditions,
+             occupation, dietary_preference, typical_bedtime, typical_wake_time,
+             wellness_goals, sleep_goal_hours, water_goal_liters, consent_accepted,
+             has_completed_onboarding, created_at
+      FROM users
+      WHERE id = $1
+    ) u_row`;
 
-  const userRes = await run<UserRow>(
-    `SELECT id, full_name, email, age, gender, height_cm, weight_kg, health_conditions,
-            occupation, dietary_preference, typical_bedtime, typical_wake_time,
-            wellness_goals, sleep_goal_hours, water_goal_liters, consent_accepted,
-            has_completed_onboarding, created_at
-     FROM users
-     WHERE id = $1`,
-    [userId]
-  );
-  const userRow = userRes.rows[0];
-  if (!userRow) return null;
+  const res = client
+    ? await client.query<AggregatedStateRow>(sql, [userId])
+    : await query<AggregatedStateRow>(sql, [userId]);
 
-  const checkinsQuery = `SELECT id, TO_CHAR(checkin_date, 'YYYY-MM-DD') AS checkin_date,
-              physical_completed, mental_completed, lifestyle_completed,
-              water_liters, sleep_hours, sleep_quality, exercise_duration,
-              activity_level, energy_level, outdoor_minutes, regular_meals,
-              mental_quadrant, emotions, intensity, triggers, custom_trigger,
-              reflection_prompt, journal_entry, special_event,
-              total_screen_hours, work_screen_hours, personal_screen_hours,
-              social_media_hours, entertainment_hours, study_hours, working_hours,
-              break_minutes, hobby_hours, social_interaction, enjoyable_activity,
-              goodnight_message, created_at, updated_at
-       FROM daily_checkins
-       WHERE user_id = $1
-       ORDER BY checkin_date DESC`;
-  const privacyQuery = `SELECT gentle_nudges_enabled, weekly_summary_enabled, journal_encryption_enabled,
-              daily_retention_days, keep_monthly_summaries_indefinitely
-       FROM user_privacy_settings
-       WHERE user_id = $1`;
-  const nudgesQuery = `SELECT id, category, title, time_label, message, tone, action_label, action_route,
-              dismissed, celebrated
-       FROM habit_nudges
-       WHERE user_id = $1
-       ORDER BY created_at ASC`;
-  const suggestionsQuery = `SELECT suggestion_text
-       FROM pinned_suggestions
-       WHERE user_id = $1
-       ORDER BY created_at ASC`;
-  const summariesQuery = `SELECT id, month_label, avg_sleep_hours, avg_water_liters, avg_screen_hours,
-              checkin_count, top_emotions, highlight
-       FROM monthly_summaries
-       WHERE user_id = $1
-       ORDER BY created_at DESC`;
-
-  let checkinsRes;
-  let privacyRes;
-  let nudgesRes;
-  let suggestionsRes;
-  let summariesRes;
-
-  if (client) {
-    // A single PoolClient must execute queries sequentially
-    checkinsRes = await client.query<CheckinRow>(checkinsQuery, [userId]);
-    privacyRes = await client.query<PrivacyRow>(privacyQuery, [userId]);
-    nudgesRes = await client.query<NudgeRow>(nudgesQuery, [userId]);
-    suggestionsRes = await client.query<{ suggestion_text: string }>(suggestionsQuery, [userId]);
-    summariesRes = await client.query<MonthlySummaryRow>(summariesQuery, [userId]);
-  } else {
-    [checkinsRes, privacyRes, nudgesRes, suggestionsRes, summariesRes] = await Promise.all([
-      query<CheckinRow>(checkinsQuery, [userId]),
-      query<PrivacyRow>(privacyQuery, [userId]),
-      query<NudgeRow>(nudgesQuery, [userId]),
-      query<{ suggestion_text: string }>(suggestionsQuery, [userId]),
-      query<MonthlySummaryRow>(summariesQuery, [userId]),
-    ]);
-  }
+  const row = res.rows[0];
+  if (!row || !row.user_row) return null;
 
   return {
     isAuthenticated: true,
-    hasCompletedOnboarding: userRow.has_completed_onboarding,
-    user: mapUserRow(userRow),
-    checkins: checkinsRes.rows.map(mapCheckinRow),
-    nudges: nudgesRes.rows.map(mapNudgeRow),
-    pinnedSuggestions: suggestionsRes.rows.map((r) => r.suggestion_text),
-    privacy: mapPrivacyRow(privacyRes.rows[0]),
-    monthlySummaries: summariesRes.rows.map(mapMonthlySummaryRow),
+    hasCompletedOnboarding: row.user_row.has_completed_onboarding,
+    user: mapUserRow(row.user_row),
+    checkins: (row.checkin_rows ?? []).map(mapCheckinRow),
+    nudges: (row.nudge_rows ?? []).map(mapNudgeRow),
+    pinnedSuggestions: row.suggestion_texts ?? [],
+    privacy: mapPrivacyRow(row.privacy_row ?? undefined),
+    monthlySummaries: (row.summary_rows ?? []).map(mapMonthlySummaryRow),
   };
 }
 
@@ -390,40 +402,57 @@ export async function createUserAccount(params: {
 }
 
 async function insertNudges(
-  client: PoolClient,
+  db: Queryable,
   userId: string,
   nudges: HabitNudge[]
 ): Promise<void> {
-  for (const nudge of nudges) {
-    await client.query(
-      `INSERT INTO habit_nudges (
-         id, user_id, category, title, time_label, message, tone,
-         action_label, action_route, dismissed, celebrated
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-       ON CONFLICT (user_id, id) DO NOTHING`,
-      [
-        nudge.id,
-        userId,
-        nudge.category,
-        nudge.title,
-        nudge.timeLabel,
-        nudge.message,
-        nudge.tone,
-        nudge.actionLabel ?? null,
-        nudge.actionRoute ?? null,
-        nudge.dismissed,
-        Boolean(nudge.celebrated),
-      ]
-    );
-  }
+  if (nudges.length === 0) return;
+
+  const payload = nudges.map((n) => ({
+    id: n.id,
+    user_id: userId,
+    category: n.category,
+    title: n.title,
+    time_label: n.timeLabel,
+    message: n.message,
+    tone: n.tone,
+    action_label: n.actionLabel ?? null,
+    action_route: n.actionRoute ?? null,
+    dismissed: n.dismissed,
+    celebrated: Boolean(n.celebrated),
+  }));
+
+  await db.query(
+    `INSERT INTO habit_nudges (
+       id, user_id, category, title, time_label, message, tone,
+       action_label, action_route, dismissed, celebrated
+     )
+     SELECT id, user_id, category, title, time_label, message, tone,
+            action_label, action_route, dismissed, celebrated
+     FROM jsonb_to_recordset($1::jsonb) AS x(
+       id TEXT,
+       user_id TEXT,
+       category TEXT,
+       title TEXT,
+       time_label TEXT,
+       message TEXT,
+       tone TEXT,
+       action_label TEXT,
+       action_route TEXT,
+       dismissed BOOLEAN,
+       celebrated BOOLEAN
+     )
+     ON CONFLICT (user_id, id) DO NOTHING`,
+    [JSON.stringify(payload)]
+  );
 }
 
 export async function insertCheckinRow(
-  client: PoolClient,
+  db: Queryable,
   userId: string,
   checkin: DailyCheckin
 ): Promise<void> {
-  await client.query(
+  await db.query(
     `INSERT INTO daily_checkins (
        id, user_id, checkin_date, physical_completed, mental_completed, lifestyle_completed,
        water_liters, sleep_hours, sleep_quality, exercise_duration, activity_level,
@@ -677,32 +706,35 @@ export async function savePhysicalCheckin(
   date: string,
   physical: PhysicalMetrics
 ): Promise<SoulSyncState> {
-  return withTransaction(async (client) => {
-    const state = await getSoulSyncStateForUser(userId, client);
-    if (!state) throw new Error('User not found');
+  const state = await getSoulSyncStateForUser(userId);
+  if (!state) throw new Error('User not found');
 
-    const existing = state.checkins.find((c) => c.date === date) ?? buildDefaultCheckin(userId, date);
-    const updated: DailyCheckin = {
-      ...existing,
-      date,
-      physicalCompleted: true,
-      physical,
-      updatedAt: new Date().toISOString(),
-    };
-    updated.goodnightMessage = generateGoodnightMessage(updated, state.user);
+  const existing = state.checkins.find((c) => c.date === date) ?? buildDefaultCheckin(userId, date);
+  const updated: DailyCheckin = {
+    ...existing,
+    date,
+    physicalCompleted: true,
+    physical,
+    updatedAt: new Date().toISOString(),
+  };
+  updated.goodnightMessage = generateGoodnightMessage(updated, state.user);
 
-    await insertCheckinRow(client, userId, updated);
+  await insertCheckinRow(pool, userId, updated);
 
-    const updatedCheckins = [updated, ...state.checkins.filter((c) => c.date !== date)].sort((a, b) =>
-      b.date.localeCompare(a.date)
-    );
-    const dynamicNudges = generatePatternNudges(updatedCheckins, state.user);
-    await insertNudges(client, userId, dynamicNudges);
+  const updatedCheckins = [updated, ...state.checkins.filter((c) => c.date !== date)].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
+  const dynamicNudges = generatePatternNudges(updatedCheckins, state.user);
+  const newNudges = dynamicNudges.filter((d) => !state.nudges.some((n) => n.id === d.id));
+  if (newNudges.length > 0) {
+    await insertNudges(pool, userId, newNudges);
+  }
 
-    const next = await getSoulSyncStateForUser(userId, client);
-    if (!next) throw new Error('User not found');
-    return next;
-  });
+  return {
+    ...state,
+    checkins: updatedCheckins,
+    nudges: [...newNudges, ...state.nudges],
+  };
 }
 
 export async function saveMentalCheckin(
@@ -711,31 +743,33 @@ export async function saveMentalCheckin(
   mental: Partial<MentalCheckin>,
   markComplete = true
 ): Promise<SoulSyncState> {
-  return withTransaction(async (client) => {
-    const state = await getSoulSyncStateForUser(userId, client);
-    if (!state) throw new Error('User not found');
+  const state = await getSoulSyncStateForUser(userId);
+  if (!state) throw new Error('User not found');
 
-    const existing = state.checkins.find((c) => c.date === date) ?? buildDefaultCheckin(userId, date);
-    const updated: DailyCheckin = {
-      ...existing,
-      date,
-      mentalCompleted: markComplete ? true : existing.mentalCompleted,
-      mental: {
-        ...existing.mental,
-        ...mental,
-      },
-      updatedAt: new Date().toISOString(),
-    };
-    if (markComplete) {
-      updated.goodnightMessage = generateGoodnightMessage(updated, state.user);
-    }
+  const existing = state.checkins.find((c) => c.date === date) ?? buildDefaultCheckin(userId, date);
+  const updated: DailyCheckin = {
+    ...existing,
+    date,
+    mentalCompleted: markComplete ? true : existing.mentalCompleted,
+    mental: {
+      ...existing.mental,
+      ...mental,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+  if (markComplete) {
+    updated.goodnightMessage = generateGoodnightMessage(updated, state.user);
+  }
 
-    await insertCheckinRow(client, userId, updated);
+  await insertCheckinRow(pool, userId, updated);
 
-    const next = await getSoulSyncStateForUser(userId, client);
-    if (!next) throw new Error('User not found');
-    return next;
-  });
+  const updatedCheckins = [updated, ...state.checkins.filter((c) => c.date !== date)].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
+  return {
+    ...state,
+    checkins: updatedCheckins,
+  };
 }
 
 export async function saveLifestyleCheckin(
@@ -743,32 +777,35 @@ export async function saveLifestyleCheckin(
   date: string,
   lifestyle: LifestyleMetrics
 ): Promise<SoulSyncState> {
-  return withTransaction(async (client) => {
-    const state = await getSoulSyncStateForUser(userId, client);
-    if (!state) throw new Error('User not found');
+  const state = await getSoulSyncStateForUser(userId);
+  if (!state) throw new Error('User not found');
 
-    const existing = state.checkins.find((c) => c.date === date) ?? buildDefaultCheckin(userId, date);
-    const updated: DailyCheckin = {
-      ...existing,
-      date,
-      lifestyleCompleted: true,
-      lifestyle,
-      updatedAt: new Date().toISOString(),
-    };
-    updated.goodnightMessage = generateGoodnightMessage(updated, state.user);
+  const existing = state.checkins.find((c) => c.date === date) ?? buildDefaultCheckin(userId, date);
+  const updated: DailyCheckin = {
+    ...existing,
+    date,
+    lifestyleCompleted: true,
+    lifestyle,
+    updatedAt: new Date().toISOString(),
+  };
+  updated.goodnightMessage = generateGoodnightMessage(updated, state.user);
 
-    await insertCheckinRow(client, userId, updated);
+  await insertCheckinRow(pool, userId, updated);
 
-    const updatedCheckins = [updated, ...state.checkins.filter((c) => c.date !== date)].sort((a, b) =>
-      b.date.localeCompare(a.date)
-    );
-    const dynamicNudges = generatePatternNudges(updatedCheckins, state.user);
-    await insertNudges(client, userId, dynamicNudges);
+  const updatedCheckins = [updated, ...state.checkins.filter((c) => c.date !== date)].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
+  const dynamicNudges = generatePatternNudges(updatedCheckins, state.user);
+  const newNudges = dynamicNudges.filter((d) => !state.nudges.some((n) => n.id === d.id));
+  if (newNudges.length > 0) {
+    await insertNudges(pool, userId, newNudges);
+  }
 
-    const next = await getSoulSyncStateForUser(userId, client);
-    if (!next) throw new Error('User not found');
-    return next;
-  });
+  return {
+    ...state,
+    checkins: updatedCheckins,
+    nudges: [...newNudges, ...state.nudges],
+  };
 }
 
 export async function updateJournalEntry(
@@ -839,22 +876,17 @@ export async function togglePinnedSuggestion(
   userId: string,
   suggestion: string
 ): Promise<SoulSyncState> {
-  const existing = await query<{ id: string }>(
-    `SELECT id FROM pinned_suggestions WHERE user_id = $1 AND suggestion_text = $2`,
-    [userId, suggestion]
+  await query(
+    `WITH deleted AS (
+       DELETE FROM pinned_suggestions
+       WHERE user_id = $1 AND suggestion_text = $2
+       RETURNING id
+     )
+     INSERT INTO pinned_suggestions (id, user_id, suggestion_text)
+     SELECT $3, $1, $2
+     WHERE NOT EXISTS (SELECT 1 FROM deleted)`,
+    [userId, suggestion, `pin_${crypto.randomUUID()}`]
   );
-
-  if (existing.rows.length > 0) {
-    await query(`DELETE FROM pinned_suggestions WHERE user_id = $1 AND suggestion_text = $2`, [
-      userId,
-      suggestion,
-    ]);
-  } else {
-    await query(
-      `INSERT INTO pinned_suggestions (id, user_id, suggestion_text) VALUES ($1, $2, $3)`,
-      [`pin_${crypto.randomUUID()}`, userId, suggestion]
-    );
-  }
 
   const next = await getSoulSyncStateForUser(userId);
   if (!next) throw new Error('User not found');
