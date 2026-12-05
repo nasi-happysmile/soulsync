@@ -49,3 +49,11 @@ Open `http://localhost:5173`. You can register a new account, sign in, or use **
 - `habit_nudges` — personalized and pattern-generated gentle nudges
 - `pinned_suggestions` — bookmarked weekly report suggestions
 - `monthly_summaries` — long-term monthly rollups preserved across retention cleanup
+
+## Deploy to Render
+
+This repository includes a `render.yaml` Blueprint that serves both the built React frontend and the Express API from a single Render Web Service (avoiding cross-domain cookie issues).
+
+1. Open [Render Blueprint Deploy](https://render.com/deploy?repo=https://github.com/nasi-happysmile/soulsync) (or in the Render Dashboard click **New +** → **Blueprint** and connect `nasi-happysmile/soulsync`).
+2. When prompted for `DATABASE_URL`, paste your Neon/Supabase PostgreSQL connection string.
+3. Click **Apply** — Render will install dependencies, build `frontend/` and `backend/`, start the server, and verify `/api/health`.
